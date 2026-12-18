@@ -2,6 +2,7 @@
 
 MODEL_PATH="/proc/device-tree/model"
 TARGET_MODEL="Luckfox Lyra Pi"
+ASOUND_CONF="/etc/asound.conf"
 
 case "$1" in
 	start)
@@ -9,6 +10,28 @@ case "$1" in
 			echo "Detected $TARGET_MODEL, configuring audio..."
 			amixer set 'MIC PGA' on
 			amixer set 'ADC MONO' on
+
+			# Create asound.conf if it does not exist or is empty
+			if [ ! -s "$ASOUND_CONF" ]; then
+				echo "Creating $ASOUND_CONF ..."
+				cat > "$ASOUND_CONF" << 'EOF'
+pcm.!default {
+	type plug
+	slave {
+		pcm "hw:0,0"
+		format S16_LE
+		rate 16000
+		channels 2
+	}
+	route_policy duplicate
+}
+
+ctl.!default {
+	type hw
+	card 0
+}
+EOF
+			fi
 		fi
 		;;
 	*)

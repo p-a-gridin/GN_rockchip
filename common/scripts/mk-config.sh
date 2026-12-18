@@ -55,12 +55,9 @@ choose_defconfig()
 		*)
 			local LF_HARDWARE=(
 				"luckfox_lyra"
-				"luckfox_lyra_plus"
 				"luckfox_lyra_ultra"
-				"luckfox_lyra_ultra-w"
 				"luckfox_lyra_zero-w"
-				"luckfox_lyra_pi"
-				"luckfox_lyra_pi-w")
+				"luckfox_lyra_pi")
 
 			local LF_BOOT_MEDIA=("sdmmc" "spinand" "emmc")
 			local LF_SYSTEM=("buildroot")
@@ -72,19 +69,13 @@ choose_defconfig()
 			echo -e "${C_GREEN} "${space8}Lunch menu...pick the Luckfox Lyra hardware version:"${C_NORMAL}"
 			echo -e "${C_GREEN} "${space8}选择 Luckfox Lyra 硬件版本:"${C_NORMAL}"
 
-			echo "${space8}${space8}[${LUNCH_NUM}] RK3506G_Luckfox_Lyra"
+			echo "${space8}${space8}[${LUNCH_NUM}] RK3506G_Luckfox_Lyra / RK3506G_Luckfox_Lyra_Plus"
 			LUNCH_NUM=$((LUNCH_NUM + 1))
-			echo "${space8}${space8}[${LUNCH_NUM}] RK3506G_Luckfox_Lyra_Plus"
-			LUNCH_NUM=$((LUNCH_NUM + 1))
-			echo "${space8}${space8}[${LUNCH_NUM}] RK3506B_Luckfox_Lyra_Ultra"
-			LUNCH_NUM=$((LUNCH_NUM + 1))
-			echo "${space8}${space8}[${LUNCH_NUM}] RK3506B_Luckfox_Lyra_Ultra_W"
+			echo "${space8}${space8}[${LUNCH_NUM}] RK3506B_Luckfox_Lyra_Ultra / RK3506B_Luckfox_Lyra_Ultra_W"
 			LUNCH_NUM=$((LUNCH_NUM + 1))
 			echo "${space8}${space8}[${LUNCH_NUM}] RK3506B_Luckfox_Lyra_Zero_W"
 			LUNCH_NUM=$((LUNCH_NUM + 1))
-			echo "${space8}${space8}[${LUNCH_NUM}] RK3506B_Luckfox_Lyra_Pi"
-			LUNCH_NUM=$((LUNCH_NUM + 1))
-			echo "${space8}${space8}[${LUNCH_NUM}] RK3506B_Luckfox_Lyra_Pi_W"
+			echo "${space8}${space8}[${LUNCH_NUM}] RK3506B_Luckfox_Lyra_Pi / RK3506B_Luckfox_Lyra_Pi_W / Core3506"
 			LUNCH_NUM=$((LUNCH_NUM + 1))
 			echo "${space8}${space8}[${LUNCH_NUM}] custom"
 
@@ -126,22 +117,22 @@ choose_defconfig()
 			echo -e "${C_GREEN} "${space8}Lunch menu...pick the boot medium:"${C_NORMAL}"
 			echo -e "${C_GREEN} "${space8}选择启动媒介:"${C_NORMAL}"
 
-			range_sd_card_spi_nand=(0 1 4)
-			range_emmc=(2 3)
-			range_sd_card_emmc=(5 6)
+			range_sdmmc_spi_nand=(0 2)
+			range_emmc=(1)
+			range_sdmmc_emmc=(3)
 
-			if __IS_IN_ARRAY "$HW_INDEX" "${range_sd_card_spi_nand[@]}"; then
+			if __IS_IN_ARRAY "$HW_INDEX" "${range_sdmmc_spi_nand[@]}"; then
 				echo "${space8}${space8}[0] SD_CARD"
 				echo "${space8}${space8}[1] SPI_NAND"
 				read -p "Which would you like? [0~1][default:0]: " BM_INDEX
 				MAX_BM_INDEX=1
 			elif __IS_IN_ARRAY "$HW_INDEX" "${range_emmc[@]}"; then
-				echo "${space8}${space8}[0] EMMC"
+				echo "${space8}${space8}[0] eMMC"
 				read -p "Which would you like? [0][default:0]: " BM_INDEX
 				MAX_BM_INDEX=0
-			elif __IS_IN_ARRAY "$HW_INDEX" "${range_sd_card_emmc[@]}"; then
+			elif __IS_IN_ARRAY "$HW_INDEX" "${range_sdmmc_emmc[@]}"; then
 				echo "${space8}${space8}[0] SD_CARD"
-				echo "${space8}${space8}[1] EMMC"
+				echo "${space8}${space8}[1] eMMC"
 				read -p "Which would you like? [0~1][default:0]: " BM_INDEX
 				MAX_BM_INDEX=1
 			else
@@ -189,11 +180,10 @@ choose_defconfig()
 			fi
 
 			# EMMC
-			if (("$HW_INDEX" >= range_emmc[0] && "$HW_INDEX" <= range_emmc[${#range_emmc[@]} - 1])); then
-				BM_INDEX=$BM_INDEX+2 #EMMC
-			fi
-			if (("$HW_INDEX" >= range_sd_card_emmc[0] && "$HW_INDEX" <= range_sd_card_emmc[${#range_emmc[@]} - 1])) && (("$BM_INDEX" == 1)); then
-				BM_INDEX=2 #EMMC
+			if __IS_IN_ARRAY "$HW_INDEX" "${range_emmc[@]}"; then
+      	BM_INDEX=2
+  		elif __IS_IN_ARRAY "$HW_INDEX" "${range_sdmmc_emmc[@]}" && [ "$BM_INDEX" -eq 1 ]; then
+      	BM_INDEX=2
 			fi
 
 			DEFCONFIG="${LF_HARDWARE[$HW_INDEX]}_${LF_SYSTEM[$SYS_INDEX]}_${LF_BOOT_MEDIA[$BM_INDEX]}_defconfig"

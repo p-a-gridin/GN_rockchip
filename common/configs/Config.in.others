@@ -10,7 +10,7 @@ config RK_OVERLAY
 config RK_NETWORK_CHECK
 	bool "check network"
 	depends on RK_ROOTFS
-	default y
+	default n
 
 choice
 	prompt "patches saving"

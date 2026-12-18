@@ -65,6 +65,7 @@ build_firmware()
 	done
 
 	[ -z "$RK_UPDATE" ] || "$RK_SCRIPTS_DIR/mk-updateimg.sh"
+	[ -z "$RK_SD_UPDATE" ] || "$RK_SCRIPTS_DIR/mk-sd-updateimg.sh" "$RK_FIRMWARE_DIR/sd_update.img" "${RK_SD_UPDATE_EXTRA_GB:-0}"
 
 	message "Images under $RK_FIRMWARE_DIR/ are ready!"
 

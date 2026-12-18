@@ -6,6 +6,10 @@ menuconfig RK_UPDATE
 
 if RK_UPDATE
 
+config RK_SD_UPDATE
+	bool "Generate SD card update image (sd_update.img)"
+	default n
+
 config RK_AB_UPDATE
 	bool "A/B update"
 
